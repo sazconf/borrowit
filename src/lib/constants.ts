@@ -179,6 +179,78 @@ export function buildWhatsAppLink(phone: string, message: string): string {
   return `https://wa.me/${normalized}?text=${encodeURIComponent(message)}`;
 }
 
+export const DISPUTE_CATEGORIES = [
+  "LATE_RETURN",
+  "DAMAGE",
+  "LOST_ITEM",
+  "MISREPRESENTATION",
+  "OTHER",
+] as const;
+
+export const DISPUTE_CATEGORY_LABELS: Record<string, string> = {
+  LATE_RETURN: "Late Return",
+  DAMAGE: "Equipment Damage",
+  LOST_ITEM: "Lost / Unreturned Item",
+  MISREPRESENTATION: "Listing Misrepresentation",
+  OTHER: "Other Issue",
+};
+
+export const ESCALATION_STAGES = [
+  "STAGE_1_INTERNAL",
+  "STAGE_2_SOMASI",
+  "STAGE_3_POLICE",
+] as const;
+
+export const ESCALATION_STAGE_MAP: Record<
+  string,
+  { label: string; window: string; badgeClass: string }
+> = {
+  STAGE_1_INTERNAL: {
+    label: "Stage 1: Internal Mediation",
+    window: "Day 1–3",
+    badgeClass: "bg-amber-50 text-amber-800 border-amber-200",
+  },
+  STAGE_2_SOMASI: {
+    label: "Stage 2: Written Somasi",
+    window: "Day 4–7 (Pasal 1243)",
+    badgeClass: "bg-orange-50 text-orange-800 border-orange-200",
+  },
+  STAGE_3_POLICE: {
+    label: "Stage 3: Police Escalation",
+    window: "Day 7+ (Pasal 486/487 KUHP)",
+    badgeClass: "bg-rose-50 text-rose-800 border-rose-200",
+  },
+};
+
+export const DISPUTE_STATUSES = [
+  "OPEN",
+  "UNDER_REVIEW",
+  "RESOLVED",
+  "ESCALATED",
+] as const;
+
+export const DISPUTE_STATUS_MAP: Record<
+  string,
+  { label: string; badgeClass: string }
+> = {
+  OPEN: {
+    label: "Open",
+    badgeClass: "bg-rose-50 text-rose-800 border-rose-200",
+  },
+  UNDER_REVIEW: {
+    label: "Under Review",
+    badgeClass: "bg-amber-50 text-amber-800 border-amber-200",
+  },
+  RESOLVED: {
+    label: "Resolved",
+    badgeClass: "bg-emerald-50 text-emerald-800 border-emerald-200",
+  },
+  ESCALATED: {
+    label: "Escalated",
+    badgeClass: "bg-slate-900 text-white border-slate-900",
+  },
+};
+
 export const COMMISSION_RATE = 0.1;
 export const PROTECTION_FEE_IDR = 2000;
 export const MAX_REPAIR_AID_IDR = 300000;
