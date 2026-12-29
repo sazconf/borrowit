@@ -101,6 +101,9 @@ erDiagram
         int commission_amount
         int protection_fee
         int deposit_amount
+        enum payment_status
+        enum payment_method
+        datetime paid_at
         enum status
         string renter_notes
         string rejection_reason
@@ -240,6 +243,9 @@ Tracks the entire booking lifecycle and financial snapshots (immutable once crea
 | `commission_amount` | INT | NOT NULL | 10% simulated platform commission (`round(subtotal_price * 0.10)`) |
 | `protection_fee` | INT | NOT NULL | Pass-through `Rp2.000` community repair fund fee |
 | `deposit_amount` | INT | NOT NULL | Snapshot of tiered deposit required at handover |
+| `payment_status` | ENUM | DEFAULT `UNPAID` | `UNPAID`, `PAID_DEMO`, `REFUNDED_DEMO` (simulated QRIS demo tracking) |
+| `payment_method` | ENUM | DEFAULT `QRIS_DEMO` | `QRIS_DEMO`, `DIRECT_CASH` |
+| `paid_at` | TIMESTAMP | NULLABLE | Timestamp when simulated QRIS Check Payment succeeded |
 | `status` | ENUM | DEFAULT `PENDING` | See State Machine below |
 | `renter_notes` | TEXT | NULLABLE | Purpose / preferred meetup time |
 | `rejection_reason` | TEXT | NULLABLE | Reason provided by owner when rejecting |
@@ -314,6 +320,7 @@ BorrowIT avoids holding vehicle documents (STNK/BPKB/motor) by enforcing tiered 
 - **Platform Commission:** `10%` of `subtotal_price` (recorded in `commission_amount` for reporting, KPI tracking, and future automated billing). On MVP, payment happens directly between renter and owner.
 - **Protection Fee (Iuran Perlindungan):** Flat **`Rp2.000`** per completed transaction, recorded in `protection_fee`. Treated strictly as a **pass-through** reserve for **Dana Bantu Perbaikan** (separate from BorrowIT operating revenue).
 - **Repair Aid Cap:** Maximum **`Rp300.000`** per accidental minor-damage incident, requiring valid `HANDOVER` and `RETURN` evidence.
+- **Demo QRIS Payment Flow:** To let reviewers experience checkout without a real payment gateway, every accepted rental offers a **Simulated QRIS Payment** modal showing a dummy QRIS code and full payable breakdown (`subtotal_price` + `Rp2.000` protection fee + `deposit_amount`). Clicking **"Check Payment"** runs a short simulated check and updates `payment_status` from `UNPAID` to `PAID_DEMO` with `paid_at = NOW()`. In production (Phase 2), this hook connects to a live QRIS gateway.
 
 ### 3.3 Rental Request State Machine
 

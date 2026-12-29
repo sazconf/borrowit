@@ -15,8 +15,9 @@ flowchart TD
         FillReg["Fill Register Form (Name, Email, Password, WhatsApp)"]
         FillLogin["Fill Login Form (Email, Password)"]
         GoVerify["Open Profile Verification Tab"]
-        UploadID["Enter NIM, Faculty and Upload KTM Photo (plus Optional KTP)"]
+        UploadID["Enter NIM, Faculty and Upload KTM Photo (No Official UMY DB)"]
         SubmitID["Submit Verification Request"]
+        InstantDemo["Click Demo: Instant Verify (Optional Shortcut)"]
     end
 
     subgraph System["BorrowIT System"]
@@ -26,6 +27,8 @@ flowchart TD
         IssueJWT["Issue HTTP-only JWT Session Cookie"]
         Watermark["Apply Watermark 'Khusus Verifikasi BorrowIT' and Store in Blob"]
         SetPending["Set verification_status = PENDING"]
+        VerifyChoice{"Admin Review or Demo Shortcut?"}
+        SetVerified["Set verification_status = VERIFIED"]
         ShowErr["Display Validation Error Message"]
     end
 
@@ -41,7 +44,9 @@ flowchart TD
     CheckCreds -->|"Yes"| IssueJWT
 
     IssueJWT --> GoVerify
-    GoVerify -->|"Verify Now"| UploadID --> SubmitID --> Watermark --> SetPending --> End
+    GoVerify -->|"Verify Now"| UploadID --> SubmitID --> Watermark --> SetPending --> VerifyChoice
+    VerifyChoice -->|"Demo Mode"| InstantDemo --> SetVerified --> End
+    VerifyChoice -->|"Admin Queue (UC-10)"| End
     GoVerify -->|"Later (Browse Only)"| End
 ```
 
@@ -251,7 +256,7 @@ flowchart TD
 
 ---
 
-## UC-07 — Sign Digital Rental Agreement (Kesepakatan Sewa Digital)
+## UC-07 — Sign Digital Rental Agreement & Simulated QRIS Payment
 
 ```mermaid
 flowchart TD
@@ -262,6 +267,8 @@ flowchart TD
         ReadTerms["Read Agreement Summary (Item, Serial, Dates, Deposit, Late Fee, Damage Rules)"]
         TickConsent["Confirm Pasal 1320 / 1548 KUHPerdata Digital Terms"]
         ClickSign["Click Agree and Sign"]
+        OpenQRIS["Renter Clicks Pay with QRIS (Demo)"]
+        ClickCheck["Renter Clicks Check Payment"]
     end
 
     subgraph System["BorrowIT System"]
@@ -271,7 +278,10 @@ flowchart TD
         SaveOwner["Record owner_accepted_at Timestamp"]
         CheckBoth{"Both parties signed?"}
         ShowWaiting["Show Status: Waiting for Other Party Signature"]
-        UnlockHandover["Mark Agreement Executed and Enable Handover Check (UC-08) + wa.me Link"]
+        ShowQRModal["Display Dummy BorrowIT QRIS Modal (Order Code + Total Breakdown)"]
+        SimVerify["Simulate Payment Check Animation"]
+        MarkPaid["Set payment_status = PAID_DEMO and paid_at = NOW"]
+        UnlockHandover["Enable Handover Check (UC-08) and wa.me Link + Copy Preview"]
     end
 
     End(["End"])
@@ -280,7 +290,7 @@ flowchart TD
     CheckRole -->|"Renter"| SaveRenter --> CheckBoth
     CheckRole -->|"Owner"| SaveOwner --> CheckBoth
     CheckBoth -->|"No"| ShowWaiting --> End
-    CheckBoth -->|"Yes"| UnlockHandover --> End
+    CheckBoth -->|"Yes"| OpenQRIS --> ShowQRModal --> ClickCheck --> SimVerify --> MarkPaid --> UnlockHandover --> End
 ```
 
 ---

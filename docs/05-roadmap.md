@@ -29,8 +29,9 @@ flowchart LR
   - Design tokens, typography, accessible color palette, Web App Manifest, and responsive layout shell:
     - Windows Desktop: sticky top navbar, centered container, clean footer.
     - Mobile Browser: compact header + fixed bottom tab bar (`Home`, `Orders`, `+`, `My Items`, `Profile`) matching `Lampiran F`.
-  - Auth API & UI: Register, Login, Logout using `bcryptjs` + HTTP-only JWT cookies + `middleware.ts` route protection.
-  - Profile page & **KTM/KTP verification upload** with automatic `"Khusus Verifikasi BorrowIT"` watermarking and `verification_status` badge.
+  - Auth API & UI: Register, Login, Logout using `bcryptjs` + HTTP-only JWT cookies + `middleware.ts` route protection + **1-Click Demo Login** buttons (`Demo Renter`, `Demo Owner`, `Demo Admin`).
+  - Profile page & **photo-based KTM/KTP verification upload** (no official UMY database needed) with automatic `"Khusus Verifikasi BorrowIT"` watermarking, `verification_status` badge, **"Use Sample KTM"** option, and **"Demo: Instant Verify"** shortcut for reviewers.
+  - Media storage adapter using **Vercel Blob** with graceful compressed data-URL fallback when `BLOB_READ_WRITE_TOKEN` is unset.
   - Skeleton legal routes (`/terms`, `/privacy`) linked in footer.
   - First production deployment live on **Vercel**.
 - **Acceptance Criteria:**
@@ -56,7 +57,7 @@ flowchart LR
   - **Wishlist** toggle API & saved items tab.
   - **Owner Dashboard (`My Equipment`)**:
     - Summary KPI cards (matching `Lampiran F`).
-    - `Add Equipment` form with multi-photo upload (Vercel Blob), condition selector, serial number, daily price, estimated value (auto-calculates tier & deposit), and pickup location.
+    - `Add Equipment` form with multi-photo upload (Vercel Blob + fallback), **"Use Sample Photo"** quick-picker for demos, condition selector, serial number, daily price, estimated value (auto-calculates tier & deposit), and pickup location.
     - Edit listing, toggle `AVAILABLE`/`UNAVAILABLE`, and soft-delete (`is_active = false`).
 - **Acceptance Criteria:**
   - Guests can browse, search, filter, and view equipment details smoothly on both desktop (3–4 col grid) and mobile (2 col grid).
@@ -77,8 +78,9 @@ flowchart LR
 - **Key Deliverables:**
   - **Submit Rental Request** flow (`UC-05`): date range picker, live cost breakdown (`subtotal_price`, `10%` simulated commission note, `Rp2.000` pass-through protection fee, tier deposit), Tier 3 emergency contact prompt, and `request_code` generation (`BRW-YYYY-XXXX`).
   - **Owner Request Review** (`UC-06`): incoming requests tab, renter verification status, `Accept` (transactional creation of `RENTAL_AGREEMENT`) and `Reject` (with required reason).
-  - **Digital Rental Agreement** (`UC-07`): **Kesepakatan Sewa Digital** summary (Pasal 1320 & 1548 KUHPerdata) with dual-party consent timestamps (`renter_accepted_at`, `owner_accepted_at`).
-  - **WhatsApp Deep-Link** (`wa.me`) generated once accepted/signed so renter and owner coordinate meetup directly near UMY.
+  - **Digital Rental Agreement** (`UC-07`): **Kesepakatan Sewa Digital** summary (Pasal 1320 & 1548 KUHPerdata) with dual-party consent timestamps (`renter_accepted_at`, `owner_accepted_at`) plus a subtle single-device **Demo Mode helper** so one reviewer can test both sides easily.
+  - **Simulated QRIS Payment Modal** (`UC-07`): displays a realistic dummy BorrowIT QRIS code, order code, and full breakdown (`subtotal`, `Rp2.000` protection fee, tier deposit). Clicking **"Check Payment"** runs a short verification animation and marks `payment_status = PAID_DEMO` (`paid_at` recorded).
+  - **WhatsApp Deep-Link** (`wa.me`) + **Copy Message Preview** fallback generated once accepted/signed so renter and owner coordinate meetup directly near UMY (works cleanly even on Windows desktops without WhatsApp Web).
   - **Handover & Return Condition Check** (`UC-08`): photo/video evidence upload for `HANDOVER` (`ACTIVE_RENTAL`) and `RETURN` (`RETURNED`), plus side-by-side comparison and owner `Confirm Complete` (`COMPLETED`, restoring item availability).
   - **Orders View** for both Renter and Owner with clear status timeline badges.
 - **Acceptance Criteria:**
@@ -90,7 +92,8 @@ flowchart LR
   - `feat(m3): implement rental request API with fee snapshots and state machine`
   - `feat(m3): build Rent Now flow and Orders timeline UI`
   - `feat(m3): add owner Accept/Reject workflow and Digital Rental Agreement`
-  - `feat(m3): integrate WhatsApp deep-links and handover/return evidence uploads`
+  - `feat(m3): add simulated QRIS payment modal and Check Payment demo flow`
+  - `feat(m3): integrate WhatsApp deep-links, copy preview, and evidence uploads`
 
 ---
 
@@ -102,8 +105,9 @@ flowchart LR
   - **Admin Operations Dashboard** (`UC-10`, strictly `role = ADMIN`):
     - **KTM/KTP Verification Queue**: inspect watermarked IDs, approve/reject with reason.
     - **Listing Moderation**: hide/restore flagged listings.
-    - **3-Stage Dispute Escalation Manager**: Stage 1 (Day 1–3 mediation, optional `FROZEN` account), Stage 2 (Day 4–7 printable/exportable somasi summary), Stage 3 (Day 7+ `BANNED` account + police report data package), and repair aid approval tracking.
+    - **3-Stage Dispute Escalation Manager**: Stage 1 (Day 1–3 mediation, optional `FROZEN` account), Stage 2 (Day 4–7 printable **Somasi Pasal 1243 KUHPerdata** summary modal), Stage 3 (Day 7+ `BANNED` account + printable **Police Evidence Package**), and repair aid approval tracking.
     - **KPI Dashboard** (aligned with proposal Section 12): verified accounts (target 50), active listings (target 20–30), rental requests (target 30), completed rentals (pilot 20 -> BEP 69), simulated gross value, 10% commission, and separate **Dana Bantu Perbaikan** pass-through pool.
+  - Subtle dismissible **Demo Mode banner / badge** explaining simulated QRIS and KTM verification to reviewers.
   - Complete **Terms & Conditions** (platform boundary, Pasal 1550 KUHPerdata, tiered deposit rules) and **Privacy Policy** (UU No. 27 Tahun 2022 data minimization, watermarking, deletion rights).
   - **Closed Beta Seed Script**: 20–30 realistic UMY student equipment listings across categories + sample admin/student demo accounts.
   - **Cross-Device QA & Launch**: verify layout and workflows on Windows Chrome/Edge and Android/iOS mobile viewports, Lighthouse/accessibility pass, and final production deploy on Vercel.

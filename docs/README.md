@@ -23,16 +23,18 @@ An independent peer-to-peer equipment rental web application for the Universitas
 
 ## Scope Summary (MVP vs. Phase 2)
 
-| Included in MVP (Milestones 1–4) | Deferred to Phase 2 (Post-BEP / >300 tx/month) |
+| Included in Demo MVP (Milestones 1–4) | Deferred to Production Phase 2 (Post-BEP / >300 tx/mo) |
 |---|---|
-| Student Registration, Login & KTM/KTP Verification (watermarked) | Automated online payment gateway (QRIS) |
-| Equipment Catalog, Search, Filters & Wishlist | Real-time in-app chat |
+| Student Registration, Login & **1-Click Demo Role Login** | Official UMY SSO / student database API integration |
+| **Photo-based KTM/KTP Verification** (watermarked + Demo Instant Verify) | Automated KTM OCR verification |
+| Equipment Catalog, Search, Filters, Wishlist & Sample Photo Picker | Real-time in-app chat |
 | Owner Listing CRUD & Availability Control | User ratings & written reviews |
 | Rental Request, Cost Breakdown & Owner Accept/Reject | Integrated courier / delivery logistics |
-| Digital Rental Agreement (Pasal 1320/1548 KUHPerdata) | OJK Micro-Insurance API (PasarPolis / Igloo / Qoala) |
-| Handover/Return Photo & Video Condition Evidence | Automated KTM OCR verification |
-| WhatsApp Deep-Link (`wa.me`) Direct Coordination | Formal commercial company/payment settlement |
-| Admin Verification, Moderation, 3-Stage Disputes & KPI Dashboard | |
+| Digital Rental Agreement (Pasal 1320/1548 KUHPerdata) | Live production QRIS payment gateway & settlement |
+| **Simulated QRIS Payment Modal** (dummy QR + Check Payment -> `PAID_DEMO`) | OJK Micro-Insurance API (PasarPolis / Igloo / Qoala) |
+| Handover/Return Photo & Video Condition Evidence | Formal commercial entity & tax automation |
+| WhatsApp Deep-Link (`wa.me`) + Copy Message Preview | |
+| Admin Verification, Moderation, 3-Stage Disputes (Printable Somasi) & KPIs | |
 
 ---
 

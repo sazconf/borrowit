@@ -48,9 +48,9 @@ flowchart TB
         Blob["Object Storage (Vercel Blob: Equipment Photos, Evidence, Watermarked KTM/KTP)"]
     end
 
-    subgraph External["External Integrations"]
-        WA["WhatsApp Deep-Link (wa.me - MVP Direct Coordination)"]
-        P2Pay["Phase 2 Placeholder: QRIS Payment Gateway"]
+    subgraph External["External and Demo Integrations"]
+        WA["WhatsApp Deep-Link (wa.me + Copy Preview)"]
+        QRISDemo["Simulated QRIS Payment UI (Dummy QR + Check Payment)"]
         P2Ins["Phase 2 Placeholder: OJK Micro-Insurance API"]
     end
 
@@ -75,7 +75,7 @@ flowchart TB
     ORM --> DB
 
     RentalSvc -->|"Coordination Link"| WA
-    RentalSvc -.->|"Planned Post-BEP"| P2Pay
+    RentalSvc -->|"Dummy QR Verification"| QRISDemo
     EvidenceSvc -.->|"Planned >300 tx/mo"| P2Ins
 ```
 
@@ -161,3 +161,20 @@ Required environment variables on Vercel:
 - `JWT_SECRET` — Strong random secret for signing auth cookies
 - `BLOB_READ_WRITE_TOKEN` — Vercel Blob storage token
 - `NEXT_PUBLIC_APP_URL` — Deployed public URL for metadata and deep links
+
+---
+
+## 7. Demo-Mode & Creative Simulation Strategy
+
+Because BorrowIT is a **demo web application** built for reviewers and lecturers (without live UMY SSO, official student database APIs, or production payment gateways), external dependencies are simulated cleanly and transparently so the entire end-to-end flow can be demonstrated live:
+
+| Real-World Dependency | Demo-Mode Simulation | Reviewer Experience |
+|---|---|---|
+| **UMY Student Database / KTM Verification** | Photo upload of KTM (auto-watermarked `"Khusus Verifikasi BorrowIT"`) + NIM/Faculty stored as `PENDING`—no official UMY API needed. | Reviewer can approve it in the Admin Panel **or** click **"Demo: Instant Verify"** on the profile page to avoid blocking the walkthrough. |
+| **Live QRIS Payment Gateway** | Realistic **Simulated QRIS Payment Modal** displaying a dummy QRIS code, order code, and full cost breakdown (`subtotal` + `Rp2.000` protection fee + tier deposit). | Clicking **"Check Payment"** runs a brief verification animation and transitions `payment_status` to `PAID_DEMO` with `paid_at` recorded. |
+| **Cloud Media Storage** | Uses **Vercel Blob** when `BLOB_READ_WRITE_TOKEN` is configured; falls back gracefully to compressed data URLs in dev/demo environments. | Includes a **"Use Sample Photo"** quick-picker for KTM, equipment photos, and handover/return evidence during fast live demos. |
+| **Multi-Role Account Switching** | **1-Click Demo Login** buttons on `/login` (`Demo Renter`, `Demo Owner`, `Demo Admin`) plus a subtle single-device helper on agreement/request views. | One reviewer can step through the entire Renter ↔ Owner ↔ Admin lifecycle without juggling three browsers or accounts. |
+| **WhatsApp Coordination** | Generates real `wa.me` deep-links pre-filled with the order code, item, and campus meetup details. | Includes a **Copy Message Preview** button so it works seamlessly on Windows desktops without WhatsApp Web installed. |
+| **Legal Somasi & Police Evidence Export** | Generates structured, printable **Somasi (Pasal 1243 KUHPerdata)** and **Police Evidence Package** previews from transaction & handover logs. | Demonstrates Stage 2 & Stage 3 dispute workflows concretely in the Admin panel. |
+
+> **Transparency Note:** Simulated actions display clear subtle badges (e.g., `DEMO PAYMENT`, `SIMULATED VERIFICATION`) so reviewers always know which steps mimic future production integrations.
