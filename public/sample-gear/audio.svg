@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="640" y2="480" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#312E81"/>
+      <stop offset="1" stop-color="#0F172A"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="480" fill="url(#bg)"/>
+  <circle cx="320" cy="210" r="145" fill="#A5B4FC" fill-opacity="0.1"/>
+  <rect x="275" y="100" width="90" height="150" rx="45" fill="#1E293B" stroke="#C7D2FE" stroke-width="6"/>
+  <path d="M292 145h56M292 170h56M292 195h56" stroke="#818CF8" stroke-width="5" stroke-linecap="round"/>
+  <path d="M240 215a80 80 0 0 0 160 0" stroke="#E2E8F0" stroke-width="10" stroke-linecap="round"/>
+  <path d="M320 295v52M270 347h100" stroke="#E2E8F0" stroke-width="10" stroke-linecap="round"/>
+  <path d="M180 185v50M155 198v24M460 185v50M485 198v24" stroke="#F59E0B" stroke-width="7" stroke-linecap="round"/>
+  <text x="320" y="418" text-anchor="middle" fill="#E0E7FF" font-family="system-ui, sans-serif" font-size="22" font-weight="700" letter-spacing="2">AUDIO &amp; MIC</text>
+</svg>

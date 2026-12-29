@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="640" y2="480" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#1E3A8A"/>
+      <stop offset="1" stop-color="#0F172A"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="480" fill="url(#bg)"/>
+  <circle cx="520" cy="110" r="100" fill="#38BDF8" fill-opacity="0.14"/>
+  <rect x="275" y="105" width="90" height="36" rx="10" fill="#E2E8F0"/>
+  <rect x="296" y="141" width="48" height="46" rx="8" fill="#38BDF8"/>
+  <path d="M320 187v165" stroke="#E2E8F0" stroke-width="14" stroke-linecap="round"/>
+  <path d="M320 205L210 365" stroke="#CBD5E1" stroke-width="16" stroke-linecap="round"/>
+  <path d="M320 205L430 365" stroke="#CBD5E1" stroke-width="16" stroke-linecap="round"/>
+  <circle cx="320" cy="205" r="20" fill="#0F172A" stroke="#38BDF8" stroke-width="6"/>
+  <text x="320" y="422" text-anchor="middle" fill="#E0F2FE" font-family="system-ui, sans-serif" font-size="22" font-weight="700" letter-spacing="2">TRIPOD &amp; GIMBAL</text>
+</svg>

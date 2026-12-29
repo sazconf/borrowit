@@ -15,6 +15,65 @@ export type AccountStatus = (typeof ACCOUNT_STATUSES)[number];
 export const PROTECTION_TIERS = ["TIER_1", "TIER_2", "TIER_3"] as const;
 export type ProtectionTier = (typeof PROTECTION_TIERS)[number];
 
+export const EQUIPMENT_CONDITIONS = ["LIKE_NEW", "GOOD", "FAIR"] as const;
+export type EquipmentCondition = (typeof EQUIPMENT_CONDITIONS)[number];
+
+export const CONDITION_LABEL_MAP: Record<string, string> = {
+  LIKE_NEW: "Like New",
+  GOOD: "Good",
+  FAIR: "Fair (Minor Wear)",
+};
+
+export const AVAILABILITY_STATUSES = [
+  "AVAILABLE",
+  "RENTED",
+  "UNAVAILABLE",
+] as const;
+export type AvailabilityStatus = (typeof AVAILABILITY_STATUSES)[number];
+
+export const AVAILABILITY_BADGE_MAP: Record<
+  string,
+  { label: string; className: string }
+> = {
+  AVAILABLE: {
+    label: "Available",
+    className: "bg-emerald-50 text-emerald-800 border-emerald-200",
+  },
+  RENTED: {
+    label: "Currently Rented",
+    className: "bg-amber-50 text-amber-800 border-amber-200",
+  },
+  UNAVAILABLE: {
+    label: "Unavailable",
+    className: "bg-slate-100 text-slate-600 border-slate-200",
+  },
+};
+
+export const TIER_SHORT_MAP: Record<
+  string,
+  { short: string; badgeClass: string }
+> = {
+  TIER_1: {
+    short: "Tier 1 • Rp0 dep",
+    badgeClass: "bg-emerald-50 text-emerald-800 border-emerald-200",
+  },
+  TIER_2: {
+    short: "Tier 2 • Rp50rb dep",
+    badgeClass: "bg-sky-50 text-sky-800 border-sky-200",
+  },
+  TIER_3: {
+    short: "Tier 3 • Rp200rb dep",
+    badgeClass: "bg-amber-50 text-amber-800 border-amber-200",
+  },
+};
+
+export const UMY_PICKUP_PRESETS = [
+  "Area Kampus Terpadu UMY",
+  "Tamantirto / Kasihan",
+  "Gamping / Ringroad Barat",
+  "Brajan / Ngebel",
+];
+
 export const COMMISSION_RATE = 0.1;
 export const PROTECTION_FEE_IDR = 2000;
 export const MAX_REPAIR_AID_IDR = 300000;
