@@ -15,8 +15,8 @@ import {
   Info,
   Pencil,
   CheckCircle2,
-  X,
 } from "lucide-react";
+import { RentRequestModal } from "@/components/RentRequestModal";
 import {
   AVAILABILITY_BADGE_MAP,
   calculateProtectionTier,
@@ -341,48 +341,19 @@ export function EquipmentDetailClient({
         </div>
       </div>
 
-      {/* Milestone 3 Rent Now Preview Modal */}
+      {/* Live Rent Request Modal */}
       {rentPreviewOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-xl">
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-bold text-amber-800">
-                  Coming in Milestone 3
-                </span>
-                <h3 className="mt-2 text-lg font-bold text-slate-900">
-                  Rental Request &amp; Demo QRIS
-                </h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => setRentPreviewOpen(false)}
-                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-            <p className="mt-2 text-sm leading-relaxed text-slate-600">
-              In <strong>Milestone 3</strong>, clicking{" "}
-              <strong>Rent Now</strong> on <strong>{equipment.name}</strong>{" "}
-              opens the date-picker checkout with cost breakdown (
-              {formatIDR(equipment.dailyPrice)}/day +{" "}
-              {formatIDR(PROTECTION_FEE_IDR)} protection fee +{" "}
-              {formatIDR(equipment.depositAmount)} deposit), dual-party Digital
-              Rental Agreement, and the simulated{" "}
-              <strong>QRIS Check Payment</strong> modal.
-            </p>
-            <div className="mt-5 flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setRentPreviewOpen(false)}
-                className="rounded-xl bg-teal-700 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-800"
-              >
-                Got it
-              </button>
-            </div>
-          </div>
-        </div>
+        <RentRequestModal
+          equipment={{
+            id: equipment.id,
+            name: equipment.name,
+            dailyPrice: equipment.dailyPrice,
+            protectionTier: equipment.protectionTier,
+            depositAmount: equipment.depositAmount,
+            pickupLocation: equipment.pickupLocation,
+          }}
+          onClose={() => setRentPreviewOpen(false)}
+        />
       )}
     </div>
   );
