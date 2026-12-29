@@ -20,12 +20,16 @@ import {
 } from "lucide-react";
 import {
   buildWhatsAppLink,
+  DISPUTE_CATEGORY_LABELS,
+  DISPUTE_STATUS_MAP,
+  ESCALATION_STAGE_MAP,
   formatIDR,
   PAYMENT_STATUS_MAP,
   RENTAL_STATUS_MAP,
 } from "@/lib/constants";
 import { compressEquipmentImage } from "@/lib/image-upload";
 import { QrisPaymentModal } from "@/components/QrisPaymentModal";
+import { DisputeModal } from "@/components/DisputeModal";
 
 export interface FullRentalOrder {
   id: string;
@@ -160,6 +164,7 @@ export function OrderDetailClient({
   const [showRejectBox, setShowRejectBox] = useState(false);
   const [agreeChecked, setAgreeChecked] = useState(false);
   const [qrisOpen, setQrisOpen] = useState(false);
+  const [disputeOpen, setDisputeOpen] = useState(false);
   const [copiedWa, setCopiedWa] = useState(false);
 
   const [evidenceStage, setEvidenceStage] = useState<"HANDOVER" | "RETURN">(
@@ -824,11 +829,58 @@ export function OrderDetailClient({
                 )}
 
                 {["ACTIVE_RENTAL", "RETURNED"].includes(rental.status) && (
-                  <p className="flex items-center gap-1.5 text-[11px] text-slate-500">
-                    <AlertTriangle className="h-3.5 w-3.5 text-amber-600" />
-                    Need to report late return or damage? Dispute &amp; Dana
-                    Bantu Perbaikan claims activate in Milestone 4.
-                  </p>
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3">
+                    <p className="flex items-center gap-1.5 text-[11px] text-slate-500">
+                      <AlertTriangle className="h-3.5 w-3.5 text-amber-600" />
+                      Damage, late return, or missing accessory?
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setDisputeOpen(true)}
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-bold text-rose-700 hover:bg-rose-100"
+                    >
+                      <AlertTriangle className="h-3.5 w-3.5" />
+                      Report Issue / Dispute
+                    </button>
+                  </div>
+                )}
+
+                {rental.disputes.length > 0 && (
+                  <div className="space-y-2 border-t border-slate-100 pt-4">
+                    <p className="text-xs font-bold uppercase tracking-wide text-slate-500">
+                      Dispute Reports ({rental.disputes.length})
+                    </p>
+                    {rental.disputes.map((d) => {
+                      const stageMeta =
+                        ESCALATION_STAGE_MAP[d.escalationStage] ??
+                        ESCALATION_STAGE_MAP.STAGE_1_INTERNAL;
+                      const stMeta =
+                        DISPUTE_STATUS_MAP[d.status] ?? DISPUTE_STATUS_MAP.OPEN;
+                      return (
+                        <div
+                          key={d.id}
+                          className="rounded-2xl border border-rose-200 bg-rose-50/40 p-3.5 text-xs"
+                        >
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="font-bold text-slate-900">
+                              {DISPUTE_CATEGORY_LABELS[d.category] ?? d.category}
+                            </span>
+                            <span
+                              className={`rounded-full border px-2 py-0.5 text-[10px] font-bold ${stageMeta.badgeClass}`}
+                            >
+                              {stageMeta.label}
+                            </span>
+                            <span
+                              className={`rounded-full border px-2 py-0.5 text-[10px] font-bold ${stMeta.badgeClass}`}
+                            >
+                              {stMeta.label}
+                            </span>
+                          </div>
+                          <p className="mt-1.5 text-slate-700">{d.description}</p>
+                        </div>
+                      );
+                    })}
+                  </div>
                 )}
               </div>
             )}
@@ -946,6 +998,23 @@ export function OrderDetailClient({
             setMsg({
               type: "ok",
               text: "Demo QRIS Payment verified (PAID_DEMO)! Upload handover photo to activate rental.",
+            });
+          }}
+        />
+      )}
+
+      {/* Dispute / Dana Bantu Perbaikan Modal */}
+      {disputeOpen && (
+        <DisputeModal
+          rentalId={rental.id}
+          requestCode={rental.requestCode}
+          onClose={() => setDisputeOpen(false)}
+          onCreated={async () => {
+            setDisputeOpen(false);
+            await refreshRental();
+            setMsg({
+              type: "ok",
+              text: "Dispute ticket submitted (Stage 1 Internal Mediation) and queued in Admin Operations.",
             });
           }}
         />
