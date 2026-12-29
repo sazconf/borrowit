@@ -74,6 +74,111 @@ export const UMY_PICKUP_PRESETS = [
   "Brajan / Ngebel",
 ];
 
+export const RENTAL_STATUS_MAP: Record<
+  string,
+  { label: string; badgeClass: string; stepIndex: number }
+> = {
+  PENDING: {
+    label: "Pending Owner",
+    badgeClass: "bg-amber-50 text-amber-800 border-amber-200",
+    stepIndex: 0,
+  },
+  ACCEPTED: {
+    label: "Accepted",
+    badgeClass: "bg-sky-50 text-sky-800 border-sky-200",
+    stepIndex: 1,
+  },
+  REJECTED: {
+    label: "Rejected",
+    badgeClass: "bg-rose-50 text-rose-800 border-rose-200",
+    stepIndex: -1,
+  },
+  CANCELLED: {
+    label: "Cancelled",
+    badgeClass: "bg-slate-100 text-slate-600 border-slate-200",
+    stepIndex: -1,
+  },
+  ACTIVE_RENTAL: {
+    label: "Active Rental",
+    badgeClass: "bg-indigo-50 text-indigo-800 border-indigo-200",
+    stepIndex: 3,
+  },
+  RETURNED: {
+    label: "Returned — Pending Check",
+    badgeClass: "bg-teal-50 text-teal-800 border-teal-200",
+    stepIndex: 3,
+  },
+  COMPLETED: {
+    label: "Completed",
+    badgeClass: "bg-emerald-50 text-emerald-800 border-emerald-200",
+    stepIndex: 4,
+  },
+  DISPUTED: {
+    label: "Disputed",
+    badgeClass: "bg-rose-50 text-rose-800 border-rose-200",
+    stepIndex: 3,
+  },
+};
+
+export const PAYMENT_STATUS_MAP: Record<
+  string,
+  { label: string; badgeClass: string }
+> = {
+  UNPAID: {
+    label: "Unpaid",
+    badgeClass: "bg-slate-100 text-slate-700 border-slate-200",
+  },
+  PAID_DEMO: {
+    label: "Paid (Demo QRIS)",
+    badgeClass: "bg-emerald-50 text-emerald-800 border-emerald-200",
+  },
+  REFUNDED_DEMO: {
+    label: "Refunded (Demo)",
+    badgeClass: "bg-amber-50 text-amber-800 border-amber-200",
+  },
+};
+
+export function buildRentalAgreementTerms(params: {
+  requestCode: string;
+  equipmentName: string;
+  serialNumber: string | null;
+  renterName: string;
+  ownerName: string;
+  startDate: Date;
+  endDate: Date;
+  totalDays: number;
+  dailyPrice: number;
+  depositAmount: number;
+}): {
+  termsSummary: string;
+  lateFeePerDay: number;
+  damagePolicy: string;
+} {
+  const startStr = params.startDate.toISOString().slice(0, 10);
+  const endStr = params.endDate.toISOString().slice(0, 10);
+  const lateFeePerDay = Math.max(10000, Math.round(params.dailyPrice * 0.5));
+
+  const termsSummary = [
+    `Order Code: ${params.requestCode}`,
+    `Owner (Lessor): ${params.ownerName}`,
+    `Renter (Lessee): ${params.renterName}`,
+    `Equipment: ${params.equipmentName} (Serial/ID: ${params.serialNumber || "Verified at handover"})`,
+    `Rental Period: ${startStr} to ${endStr} (${params.totalDays} day(s))`,
+    `Daily Rate: ${formatIDR(params.dailyPrice)} | Security Deposit: ${formatIDR(params.depositAmount)} (no STNK/BPKB/motor held)`,
+    `Legal Basis: Executed electronically as Kesepakatan Sewa Digital in accordance with Pasal 1320 (valid contract), Pasal 1548 (rental agreement), and Pasal 1550 (owner fit-for-use duty) KUHPerdata.`,
+  ].join("\n");
+
+  const damagePolicy = `The renter agrees to maintain the equipment in good working order during the rental period. Late returns incur ${formatIDR(lateFeePerDay)}/day. Accidental minor damage is eligible for community Dana Bantu Perbaikan support (max ${formatIDR(MAX_REPAIR_AID_IDR)}) only when both HANDOVER and RETURN photo/video evidence are recorded. BorrowIT acts solely as an intermediary platform.`;
+
+  return { termsSummary, lateFeePerDay, damagePolicy };
+}
+
+export function buildWhatsAppLink(phone: string, message: string): string {
+  const clean = phone.replace(/[^0-9]/g, "");
+  const normalized = clean.startsWith("0") ? `62${clean.slice(1)}` : clean;
+  return `https://wa.me/${normalized}?text=${encodeURIComponent(message)}`;
+}
+
 export const COMMISSION_RATE = 0.1;
 export const PROTECTION_FEE_IDR = 2000;
 export const MAX_REPAIR_AID_IDR = 300000;
