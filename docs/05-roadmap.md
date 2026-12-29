@@ -1,6 +1,6 @@
 # 05 — 4-Milestone Execution Roadmap
 
-> **Strategy:** Build and ship **one milestone at a time**, keeping the single repository deployable to **Vercel** from Milestone 1 onward, with clean Conventional Commits after every completed feature.  
+> **Strategy:** Build and ship **one milestone at a time** locally with clean Conventional Commits after every completed feature. **No Vercel deployments for earlier builds** — full production deployment to **Vercel** happens once after **Milestone 4** is complete.  
 > **Target Compatibility:** Windows desktop browsers & mobile phone browsers (responsive PWA-ready web app).
 
 ---
@@ -22,7 +22,7 @@ flowchart LR
 ## 2. Milestone Breakdown
 
 ### Milestone 1 — Foundation, Responsive Design System & Student Auth + KTM Verification
-**Goal:** Establish the single-repo Next.js + Prisma + PostgreSQL codebase, deploy the live shell to Vercel as fast as possible, deliver a polished cross-device UI shell (Windows desktop top-nav + mobile bottom-nav), and ship working student auth + watermarked KTM verification.
+**Goal:** Establish the single-repo Next.js + Prisma codebase (Vercel-ready configuration, local SQLite for Milestones 1–3), deliver a polished cross-device UI shell (Windows desktop top-nav + mobile bottom-nav), and ship working student auth + watermarked KTM verification. *(No deployment yet — final Vercel deploy after Milestone 4.)*
 
 - **Key Deliverables:**
   - Next.js (App Router) + TypeScript + Tailwind CSS + Prisma + PostgreSQL setup (`schema.prisma` aligned with [02-erd.md](./02-erd.md)).
@@ -33,12 +33,12 @@ flowchart LR
   - Profile page & **photo-based KTM/KTP verification upload** (no official UMY database needed) with automatic `"Khusus Verifikasi BorrowIT"` watermarking, `verification_status` badge, **"Use Sample KTM"** option, and **"Demo: Instant Verify"** shortcut for reviewers.
   - Media storage adapter using **Vercel Blob** with graceful compressed data-URL fallback when `BLOB_READ_WRITE_TOKEN` is unset.
   - Skeleton legal routes (`/terms`, `/privacy`) linked in footer.
-  - First production deployment live on **Vercel**.
+  - Vercel-ready config (`next.config.ts`, `.env.example`, storage adapter) — **deployed after Milestone 4**.
 - **Acceptance Criteria:**
   - User can register, log in, stay signed in across refreshes, and log out on both Windows desktop and mobile browsers.
   - Unauthenticated access to `/my-items`, `/orders`, `/profile`, and `/admin` redirects cleanly.
-  - Uploading a KTM photo stores a watermarked asset and updates status to `PENDING`.
-  - `npm run build` passes and Vercel URL is live and healthy.
+  - Uploading a KTM photo stores a watermarked asset and updates status to `PENDING`, and **"Demo: Instant Verify"** transitions it to `VERIFIED`.
+  - `npm run build` passes cleanly locally.
 - **Planned Git Commits:**
   - `chore(m1): scaffold Next.js App Router, Tailwind CSS, and Prisma schema`
   - `feat(m1): build responsive desktop/mobile navigation shell and design system`

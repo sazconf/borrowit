@@ -1,0 +1,173 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+// Local development uses SQLite (file:./dev.db) for zero-setup iteration.
+// Before Vercel production deploy in Milestone 4, switch provider to "postgresql"
+// and point DATABASE_URL / DIRECT_URL to Neon or Supabase PostgreSQL.
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                 String   @id @default(cuid())
+  fullName           String
+  email              String   @unique
+  passwordHash       String
+  nim                String?  @unique
+  faculty            String?
+  whatsappNumber     String
+  ktmPhotoUrl        String?
+  ktpPhotoUrl        String?
+  verificationStatus String   @default("UNVERIFIED") // UNVERIFIED | PENDING | VERIFIED | REJECTED
+  verificationNote   String?
+  emergencyContact   String?
+  role               String   @default("STUDENT") // STUDENT | ADMIN
+  accountStatus      String   @default("ACTIVE") // ACTIVE | FROZEN | BANNED
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  equipments        Equipment[]        @relation("OwnerEquipments")
+  wishlists         Wishlist[]
+  renterRequests    RentalRequest[]    @relation("RenterRequests")
+  ownerRequests     RentalRequest[]    @relation("OwnerRequests")
+  uploadedEvidences HandoverEvidence[]
+  disputeReports    DisputeReport[]
+}
+
+model Category {
+  id          String      @id @default(cuid())
+  name        String      @unique
+  slug        String      @unique
+  icon        String
+  description String?
+  equipments  Equipment[]
+}
+
+model Equipment {
+  id                 String   @id @default(cuid())
+  ownerId            String
+  categoryId         String
+  name               String
+  description        String
+  condition          String   @default("GOOD") // LIKE_NEW | GOOD | FAIR
+  serialNumber       String?
+  dailyPrice         Int
+  estimatedValue     Int
+  protectionTier     String   @default("TIER_1") // TIER_1 | TIER_2 | TIER_3
+  depositAmount      Int      @default(0)
+  pickupLocation     String
+  availabilityStatus String   @default("AVAILABLE") // AVAILABLE | RENTED | UNAVAILABLE
+  isActive           Boolean  @default(true)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  owner          User             @relation("OwnerEquipments", fields: [ownerId], references: [id], onDelete: Cascade)
+  category       Category         @relation(fields: [categoryId], references: [id])
+  photos         EquipmentPhoto[]
+  wishlists      Wishlist[]
+  rentalRequests RentalRequest[]
+}
+
+model EquipmentPhoto {
+  id          String  @id @default(cuid())
+  equipmentId String
+  url         String
+  isPrimary   Boolean @default(false)
+  sortOrder   Int     @default(0)
+
+  equipment Equipment @relation(fields: [equipmentId], references: [id], onDelete: Cascade)
+}
+
+model Wishlist {
+  id          String   @id @default(cuid())
+  userId      String
+  equipmentId String
+  createdAt   DateTime @default(now())
+
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  equipment Equipment @relation(fields: [equipmentId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, equipmentId])
+}
+
+model RentalRequest {
+  id                 String    @id @default(cuid())
+  requestCode        String    @unique
+  equipmentId        String
+  renterId           String
+  ownerId            String
+  startDate          DateTime
+  endDate            DateTime
+  totalDays          Int
+  dailyPriceSnapshot Int
+  subtotalPrice      Int
+  commissionAmount   Int
+  protectionFee      Int       @default(2000)
+  depositAmount      Int       @default(0)
+  paymentStatus      String    @default("UNPAID") // UNPAID | PAID_DEMO | REFUNDED_DEMO
+  paymentMethod      String    @default("QRIS_DEMO") // QRIS_DEMO | DIRECT_CASH
+  paidAt             DateTime?
+  status             String    @default("PENDING") // PENDING | ACCEPTED | REJECTED | CANCELLED | ACTIVE_RENTAL | RETURNED | COMPLETED | DISPUTED
+  renterNotes        String?
+  rejectionReason    String?
+  handoverAt         DateTime?
+  returnedAt         DateTime?
+  completedAt        DateTime?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  equipment Equipment          @relation(fields: [equipmentId], references: [id])
+  renter    User               @relation("RenterRequests", fields: [renterId], references: [id])
+  owner     User               @relation("OwnerRequests", fields: [ownerId], references: [id])
+  agreement RentalAgreement?
+  evidences HandoverEvidence[]
+  disputes  DisputeReport[]
+}
+
+model RentalAgreement {
+  id               String    @id @default(cuid())
+  rentalRequestId  String    @unique
+  agreementVersion String    @default("1.0")
+  termsSummary     String
+  lateFeePerDay    Int
+  damagePolicy     String
+  renterAcceptedAt DateTime?
+  ownerAcceptedAt  DateTime?
+  createdAt        DateTime  @default(now())
+
+  rentalRequest RentalRequest @relation(fields: [rentalRequestId], references: [id], onDelete: Cascade)
+}
+
+model HandoverEvidence {
+  id              String   @id @default(cuid())
+  rentalRequestId String
+  uploadedById    String
+  stage           String   // HANDOVER | RETURN
+  mediaUrl        String
+  mediaType       String   @default("IMAGE") // IMAGE | VIDEO
+  notes           String?
+  createdAt       DateTime @default(now())
+
+  rentalRequest RentalRequest @relation(fields: [rentalRequestId], references: [id], onDelete: Cascade)
+  uploadedBy    User          @relation(fields: [uploadedById], references: [id])
+}
+
+model DisputeReport {
+  id                 String   @id @default(cuid())
+  rentalRequestId    String
+  reporterId         String
+  category           String   // LATE_RETURN | DAMAGE | LOST_ITEM | MISREPRESENTATION | OTHER
+  escalationStage    String   @default("STAGE_1_INTERNAL") // STAGE_1_INTERNAL | STAGE_2_SOMASI | STAGE_3_POLICE
+  description        String
+  repairAidRequested Boolean  @default(false)
+  repairAidAmount    Int?
+  resolutionNotes    String?
+  status             String   @default("OPEN") // OPEN | UNDER_REVIEW | RESOLVED | ESCALATED
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  rentalRequest RentalRequest @relation(fields: [rentalRequestId], references: [id], onDelete: Cascade)
+  reporter      User          @relation(fields: [reporterId], references: [id])
+}
