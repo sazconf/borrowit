@@ -268,7 +268,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               Privacy Policy (UU PDP)
             </Link>
             <span className="rounded-full bg-slate-100 px-2.5 py-0.5 font-medium text-slate-600">
-              v0.2.0-m2
+              v0.3.0-m3
             </span>
           </div>
         </div>

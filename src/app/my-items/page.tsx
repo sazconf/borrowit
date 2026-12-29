@@ -20,6 +20,7 @@ import { useAuth } from "@/components/AuthProvider";
 import {
   AVAILABILITY_BADGE_MAP,
   formatIDR,
+  RENTAL_STATUS_MAP,
   TIER_SHORT_MAP,
 } from "@/lib/constants";
 import {
@@ -40,6 +41,18 @@ export default function MyItemsPage() {
   const [wishlistItems, setWishlistItems] = useState<CatalogEquipmentItem[]>(
     []
   );
+  const [incomingOrders, setIncomingOrders] = useState<
+    {
+      id: string;
+      requestCode: string;
+      status: string;
+      startDate: string;
+      endDate: string;
+      subtotalPrice: number;
+      equipment: { name: string };
+      renter: { fullName: string };
+    }[]
+  >([]);
   const [stats, setStats] = useState({
     totalEquipment: 0,
     availableCount: 0,
@@ -51,9 +64,10 @@ export default function MyItemsPage() {
   const loadData = useCallback(async () => {
     setLoading(true);
     try {
-      const [eqRes, wishRes] = await Promise.all([
+      const [eqRes, wishRes, reqRes] = await Promise.all([
         fetch("/api/my-equipment", { cache: "no-store" }),
         fetch("/api/wishlist", { cache: "no-store" }),
+        fetch("/api/rentals", { cache: "no-store" }),
       ]);
       if (eqRes.ok) {
         const eqData = await eqRes.json();
@@ -69,6 +83,10 @@ export default function MyItemsPage() {
       if (wishRes.ok) {
         const wishData = await wishRes.json();
         setWishlistItems(wishData.items ?? []);
+      }
+      if (reqRes.ok) {
+        const reqData = await reqRes.json();
+        setIncomingOrders(reqData.asOwner ?? []);
       }
     } finally {
       setLoading(false);
@@ -392,16 +410,53 @@ export default function MyItemsPage() {
           </div>
         )
       ) : (
-        <div className="rounded-3xl border border-dashed border-sky-300 bg-sky-50/40 p-8 text-center">
-          <p className="text-base font-bold text-slate-900">
-            Incoming Rental Requests Queue
-          </p>
-          <p className="mt-1 text-sm text-slate-600">
-            Accept/Reject controls, Digital Rental Agreements, simulated QRIS
-            Check Payment, and handover evidence arrive in{" "}
-            <strong>Milestone 3</strong>.
-          </p>
-        </div>
+        incomingOrders.length === 0 ? (
+          <div className="rounded-3xl border border-dashed border-slate-300 bg-white p-10 text-center">
+            <p className="text-base font-bold text-slate-900">
+              No incoming rental requests yet
+            </p>
+            <p className="mt-1 text-sm text-slate-500">
+              Student booking requests for your equipment will appear here.
+            </p>
+          </div>
+        ) : (
+          <div className="space-y-3">
+            {incomingOrders.map((ord) => {
+              const st =
+                RENTAL_STATUS_MAP[ord.status] ?? RENTAL_STATUS_MAP.PENDING;
+              return (
+                <Link
+                  key={ord.id}
+                  href={`/orders/${ord.id}`}
+                  className="flex flex-col gap-2 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs transition hover:border-teal-300 sm:flex-row sm:items-center sm:justify-between"
+                >
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <span className="font-mono text-xs font-bold text-slate-500">
+                        {ord.requestCode}
+                      </span>
+                      <span
+                        className={`rounded-full border px-2 py-0.5 text-[10px] font-bold ${st.badgeClass}`}
+                      >
+                        {st.label}
+                      </span>
+                    </div>
+                    <p className="mt-1 text-sm font-bold text-slate-900">
+                      {ord.equipment.name}
+                    </p>
+                    <p className="text-xs text-slate-500">
+                      Renter: {ord.renter.fullName} •{" "}
+                      {ord.startDate.slice(0, 10)} → {ord.endDate.slice(0, 10)}
+                    </p>
+                  </div>
+                  <p className="text-sm font-extrabold text-teal-800">
+                    {formatIDR(ord.subtotalPrice)}
+                  </p>
+                </Link>
+              );
+            })}
+          </div>
+        )
       )}
     </div>
   );
