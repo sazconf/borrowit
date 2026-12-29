@@ -2,11 +2,9 @@ generator client {
   provider = "prisma-client-js"
 }
 
-// Local development uses SQLite (file:./dev.db) for zero-setup iteration.
-// Before Vercel production deploy in Milestone 4, switch provider to "postgresql"
-// and point DATABASE_URL / DIRECT_URL to Neon or Supabase PostgreSQL.
+// Production Vercel deployment uses PostgreSQL (Neon or Supabase).
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
